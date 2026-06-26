@@ -39,6 +39,7 @@ def create_database():
 
 
 def save_paper(filename, sections, full_text):
+
     connection = sqlite3.connect(DATABASE_NAME)
     cursor = connection.cursor()
 
@@ -80,3 +81,22 @@ def save_paper(filename, sections, full_text):
 
     connection.commit()
     connection.close()
+
+
+def get_all_papers():
+
+    connection = sqlite3.connect(DATABASE_NAME)
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+    SELECT id, filename, title
+    FROM papers
+    ORDER BY id DESC
+    """)
+
+    papers = cursor.fetchall()
+
+    connection.close()
+
+    return papers
