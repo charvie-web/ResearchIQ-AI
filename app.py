@@ -1,49 +1,51 @@
 import streamlit as st
 import os
 
-from pdf_reader import extract_text_from_pdf
-from text_processor import clean_text, extract_sections
-from database import create_database, save_paper
+from database import create_database
+from paper_manager import process_paper
 
-# -----------------------------
-# Configure Page
-# -----------------------------
+# --------------------------------
+# Initial Setup
+# --------------------------------
+
 st.set_page_config(
     page_title="BioInsight AI",
     page_icon="🧬",
     layout="wide"
 )
 
-# Create database
 create_database()
 
-# -----------------------------
+# --------------------------------
 # UI
-# -----------------------------
+# --------------------------------
+
 st.title("🧬 BioInsight AI")
 st.subheader("Intelligent Biomedical Literature Explorer")
 
-st.write("""
-Upload one or more biomedical research papers to begin analysis.
-""")
+st.write(
+    "Upload one or more biomedical research papers to begin analysis."
+)
 
-# -----------------------------
-# Upload PDFs
-# -----------------------------
+# --------------------------------
+# Upload Section
+# --------------------------------
+
 uploaded_files = st.file_uploader(
     "📄 Upload Research Papers (PDF)",
     type=["pdf"],
     accept_multiple_files=True
 )
 
-# -----------------------------
-# Process Uploaded Files
-# -----------------------------
+# --------------------------------
+# Process Papers
+# --------------------------------
+
 if uploaded_files:
 
-    st.success(f"Successfully uploaded {len(uploaded_files)} file(s)!")
-
     os.makedirs("uploads", exist_ok=True)
+
+    st.success(f"Successfully uploaded {len(uploaded_files)} file(s)!")
 
     for file in uploaded_files:
 
@@ -52,24 +54,14 @@ if uploaded_files:
         with open(save_path, "wb") as f:
             f.write(file.getbuffer())
 
-        st.write(f"✅ {file.name}")
+        st.success(f"✅ {file.name}")
 
-        # Extract text
-        text = extract_text_from_pdf(save_path)
-
-        # Clean text
-        text = clean_text(text)
-
-        # Detect sections
-        sections = extract_sections(text)
-
-        save_paper(
-            file.name,
-            sections,
-            text
+        cleaned_text, sections = process_paper(
+            save_path,
+            file.name
         )
 
-        st.subheader(f"Sections detected in {file.name}")
+        st.subheader(f"📄 {file.name}")
 
         for section_name, section_text in sections.items():
 
